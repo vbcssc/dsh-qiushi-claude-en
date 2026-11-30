@@ -1,0 +1,4 @@
+node_modules/
+*.bak-*
+scripts/.n*.mjs
+text/.persona-upstream-baseline.md

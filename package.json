@@ -1,0 +1,48 @@
+{
+  "name": "dsh-qiushi-claude-en",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Qiushi · Claude (EN): the Qiushi persona, methodology, crew dispatcher and native tool face with English prose throughout — persona, methodology, crew flow, plan-mode section and 13 core tool descriptions — while context compaction stays on Qiushi's accumulative engine.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./persona": "./index.js",
+    "./methodology": "./methodology.js",
+    "./crew": "./crew.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "dsh-claude-preset": "link:../dsh-claude-preset"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.2.2-rc.1 <0.3.0-0",
+    "dsh-qiushi": "*",
+    "dsh-zcode": "*"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "methodology.js",
+    "crew.js",
+    "text",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "preset": "node scripts/make-preset.mjs",
+    "check": "node scripts/check-patch.mjs",
+    "unit": "node scripts/unit-shadow.mjs",
+    "verify": "node scripts/make-preset.mjs && node scripts/check-patch.mjs && node scripts/unit-shadow.mjs"
+  }
+}
