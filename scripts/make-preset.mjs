@@ -307,6 +307,35 @@ export function replaceHeader(text) {
 /** The English plan-mode prose this package ships, unindented. */
 export const PLAN_MODE_FILE = join(ROOT, 'text', 'plan-mode.md')
 
+/** The upstream compaction row this preset anchors on. */
+const MAX_CHECKPOINTS_ROW = '                  maxCheckpoints: 4\n'
+
+/** The summary prompt variant this preset selects. */
+const SUMMARY_DETAIL_ROW = '                  summaryDetail: claude-en\n'
+
+/**
+ * Select the English summary prompt for this preset.
+ *
+ * The upstream `dsh-qiushi` compaction row sets only `accumulationRatio` and
+ * `maxCheckpoints`, leaving `summaryDetail` at the plugin default, which is the
+ * Chinese nine-section prompt. Without this row the English preset would silently
+ * summarize in Chinese, contradicting its all-English premise.
+ * @param text - patch text.
+ * @returns the patch with one `summaryDetail` row added.
+ * @throws when the anchor is absent or appears more than once.
+ */
+export function selectSummaryLanguage(text) {
+  const at = text.indexOf(MAX_CHECKPOINTS_ROW)
+  if (at === -1) throw new Error('compaction row anchor not found; upstream layout changed')
+  if (text.indexOf(MAX_CHECKPOINTS_ROW, at + 1) !== -1) throw new Error('maxCheckpoints row appears more than once')
+  const patched = text.slice(0, at) + SUMMARY_DETAIL_ROW + text.slice(at)
+  // Fold back: removing the new row must reproduce the input byte for byte.
+  if (patched.slice(0, at) + patched.slice(at + SUMMARY_DETAIL_ROW.length) !== text) {
+    throw new Error('selecting the summary language touched bytes outside the anchor')
+  }
+  return patched
+}
+
 /**
  * Render the complete patch.
  * @param source - upstream patch text.
@@ -320,8 +349,10 @@ export function render(source, planModeEnglish) {
         swapPlanModeSection(
           retargetProseRows(
             replacePersonaRow(
-              renamePresetLabels(
-                renamePreset(source),
+              selectSummaryLanguage(
+                renamePresetLabels(
+                  renamePreset(source),
+                ),
               ),
             ),
           ),
