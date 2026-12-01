@@ -50,7 +50,7 @@ export const PRESET = {
   // Qiushi is 7, the Chinese Claude variant is 8; the English one sorts after both.
   order: 9,
   name: 'Qiushi · Claude (EN)',
-  description: '求是 mode with English prose throughout: the Qiushi persona, methodology, crew dispatcher and native tool face are unchanged in behaviour, while the persona, methodology, crew flow, plan-mode section and 13 core tool descriptions are English. Context compaction stays on the Qiushi accumulative engine.',
+  description: '求是 mode with English prose throughout: the Qiushi persona, methodology, crew dispatcher and native tool face are unchanged in behaviour, while the persona, methodology, crew flow, plan-mode section and 13 core tool descriptions are English. Context compaction stays on the Qiushi accumulative engine, which keeps multiple checkpoints; its summary prompt is the nine-section Claude Code one.',
 }
 
 /**
