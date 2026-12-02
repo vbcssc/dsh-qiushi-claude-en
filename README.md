@@ -15,7 +15,7 @@
 | 方法论 | 本包 `text/methodology.md` | 英文 |
 | `crew` 流程与消息 | 本包 `crew.js` + `text/crew-flow.md` | 英文 |
 | plan-mode 章节 | 本包 `text/plan-mode.md` | 英文 |
-| 13 个工具描述 + 消隐引擎 | `dsh-claude-preset` | 英文 |
+| 14 个工具描述 + 消隐引擎 | `dsh-claude-preset` | 英文 |
 
 ## 英文原文的来历
 
@@ -57,7 +57,7 @@
 
 ## 为什么工具描述要引用 `dsh-claude-preset`
 
-`dsh-claude-preset` 自带英文的 13 个工具描述与消隐引擎。为让中英两条依赖链各自自洽，我也在那边把引擎抽成了 `shadow.js`（与 `dsh-claude` 的 `shadow.js` 内容相同，只有模块注释语言不同）。本包引用它，不复制文案。
+`dsh-claude-preset` 自带英文的 14 个工具描述与消隐引擎。为让中英两条依赖链各自自洽，我也在那边把引擎抽成了 `shadow.js`（与 `dsh-claude` 的 `shadow.js` 内容相同，只有模块注释语言不同）。本包引用它，不复制文案。
 
 `code_search` 的描述里保留了四个中文字符 `省略第 a-b 行`：那是该工具截断代码块时真实输出的标记，英文描述必须原样引用，否则模型认不出自己在输出里看到的东西。单元测试对这一点有专门豁免。
 
@@ -70,7 +70,7 @@
 ```sh
 npm run preset    # 从 ../dsh-qiushi/cordis.patch.yml 重新生成
 npm run check     # 校验产物约定（身份、六处增量、行数）
-npm run unit      # 假上下文验证 13 个英文描述注册、8 段章节置空
+npm run unit      # 假上下文验证 14 个英文描述注册、9 段章节置空
 npm run verify    # 三步一起跑
 ```
 

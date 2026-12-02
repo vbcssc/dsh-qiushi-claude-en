@@ -95,7 +95,10 @@ check(
   JSON.stringify(names) === JSON.stringify(expected),
   `registered tool set differs\n  expected: ${expected.join(',')}\n  actual:   ${names.join(',')}`,
 )
-check(registered.length === 13, `should register 13 tools (write yielded out of 14), got ${registered.length}`)
+check(
+  registered.length === expected.length,
+  `should register ${expected.length} tools (write yielded out of ${Object.keys(TOOL_DESCRIPTION_BUILDERS).length}), got ${registered.length}`,
+)
 
 /**
  * The one place a description must keep Chinese: the `code_search` tool emits this literal
@@ -124,7 +127,7 @@ check(
   JSON.stringify(sectionNames) === JSON.stringify(expectedSections),
   `section set differs\n  expected: ${expectedSections.join(',')}\n  actual:   ${sectionNames.join(',')}`,
 )
-check(sections.length === 9, `should handle 9 sections, got ${sections.length}`)
+check(sections.length === expectedSections.length, `should handle ${expectedSections.length} sections, got ${sections.length}`)
 
 for (const section of sections) {
   if (section.name === 'tool:write') {
@@ -142,5 +145,5 @@ if (failures.length > 0) {
 
 console.log('PASS')
 console.log(`  tools: ${registered.length} (write yielded to dsh-write-eol), 0 CJK in any description`)
-console.log(`  sections: ${sections.length} (8 blanked + tool:write keeps its English guidance)`)
+console.log(`  sections: ${sections.length} (${sections.filter((section) => section.text === '').length} blanked + tool:write keeps its English guidance)`)
 console.log(`  sample bash: ${registered.find((record) => record.name === 'bash').description.slice(0, 60)}...`)
