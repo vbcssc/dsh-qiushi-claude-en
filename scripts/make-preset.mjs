@@ -307,24 +307,36 @@ export function replaceHeader(text) {
 /** The English plan-mode prose this package ships, unindented. */
 export const PLAN_MODE_FILE = join(ROOT, 'text', 'plan-mode.md')
 
-/** The upstream compaction row this preset anchors on. */
+/** The upstream compaction row this preset anchors on, when it carries no summary row. */
 const MAX_CHECKPOINTS_ROW = '                  maxCheckpoints: 4\n'
 
 /** The summary prompt variant this preset selects. */
-const SUMMARY_DETAIL_ROW = '                  summaryDetail: claude-en\n'
+const SUMMARY_DETAIL_ROW = '                  summaryDetail: claude-en-chain\n'
+
+/** Any upstream `summaryDetail` row, whatever value it names. */
+const SUMMARY_DETAIL_ANY = /^ {18}summaryDetail: [^\n]*\n/gm
 
 /**
- * Select the English summary prompt for this preset.
+ * Select the English chain summary prompt for this preset.
  *
- * The upstream `dsh-qiushi` compaction row sets only `accumulationRatio` and
- * `maxCheckpoints`, leaving `summaryDetail` at the plugin default, which is the
- * Chinese nine-section prompt. Without this row the English preset would silently
- * summarize in Chinese, contradicting its all-English premise.
+ * Upstream now ships `summaryDetail: claude-zh-chain` (see `dsh-zcode`'s
+ * `COMPACTION_ENGINE_ROW`), so this must *replace* that row rather than add a second
+ * one: duplicate YAML keys resolve by implementation, and the worst case is an
+ * all-English preset summarizing in Chinese. The insert path stays for older upstreams
+ * that carry no summary row at all.
  * @param text - patch text.
- * @returns the patch with one `summaryDetail` row added.
- * @throws when the anchor is absent or appears more than once.
+ * @returns the patch with this preset's summary variant selected.
+ * @throws when the row is duplicated, or the insert anchor is absent or ambiguous.
  */
 export function selectSummaryLanguage(text) {
+  const found = [...text.matchAll(SUMMARY_DETAIL_ANY)]
+  if (found.length > 1) throw new Error('summaryDetail row appears more than once; upstream layout changed')
+  if (found.length === 1) {
+    const existing = found[0][0]
+    if (existing === SUMMARY_DETAIL_ROW) return text
+    // Replacing the whole matched line cannot touch neighbouring bytes.
+    return text.replace(existing, SUMMARY_DETAIL_ROW)
+  }
   const at = text.indexOf(MAX_CHECKPOINTS_ROW)
   if (at === -1) throw new Error('compaction row anchor not found; upstream layout changed')
   if (text.indexOf(MAX_CHECKPOINTS_ROW, at + 1) !== -1) throw new Error('maxCheckpoints row appears more than once')
