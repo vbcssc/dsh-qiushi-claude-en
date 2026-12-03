@@ -22,8 +22,8 @@
 #    English constant at assemble time, which would override the shadowed-empty
 #    section. The sentence it corrects is folded into the bash tool description.
 #
-# 6. `tool-fs-search` (glob / grep) is enabled: the Claude tool face includes both,
-#    and this package ships English descriptions for them.
+# 6. `tool-fs-search` (glob / grep) stays gated the way Qiushi ships it: two more
+#    search tools split the search decision and drag down code_search's trigger rate.
 #
 # Compression stays on Qiushi's accumulative engine, not Claude's nine-section one.
 - insert:
@@ -63,6 +63,7 @@
               applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
+            disabled: true
             config:
               sampleOverCapGlobResults: false
           - id: tool-jobs

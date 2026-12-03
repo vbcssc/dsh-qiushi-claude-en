@@ -54,10 +54,10 @@ check(planMode !== undefined && !/[\u4e00-\u9fff]/.test(planMode), 'plan-mode bo
 check(rowBlock(text, 'zcode-shell-hint') === undefined, 'zcode-shell-hint row should be dropped')
 check(!text.includes("name: 'dsh-zcode-mode/shell-hint'"), 'shell-hint module row should be dropped')
 
-// 6. tool-fs-search enabled
+// 6. tool-fs-search stays gated: glob / grep are not part of this tool face
 const fsSearch = rowBlock(text, 'tool-fs-search')
 check(fsSearch !== undefined, 'tool-fs-search row should exist')
-check(fsSearch !== undefined && !fsSearch.includes('disabled: true'), 'tool-fs-search should not be gated')
+check(fsSearch !== undefined && fsSearch.includes('disabled: true'), 'tool-fs-search should stay gated')
 
 // 7. Every upstream row survives except the one intentional drop, and only one row is added
 const qiushi = readFileSync(QIUSHI_PATCH, 'utf8')

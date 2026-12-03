@@ -15,7 +15,7 @@
 | 方法论 | 本包 `text/methodology.md` | 英文 |
 | `crew` 流程与消息 | 本包 `crew.js` + `text/crew-flow.md` | 英文 |
 | plan-mode 章节 | 本包 `text/plan-mode.md` | 英文 |
-| 14 个工具描述 + 消隐引擎 | `dsh-claude-preset` | 英文 |
+| 12 个工具描述 + 消隐引擎 | `dsh-claude-preset` | 英文 |
 
 ## 英文原文的来历
 
@@ -51,13 +51,13 @@
 3. **methodology / crew 行**改指本包：上游那两个模块在导入时就读中文 `.md`，仅改名字不够。
 4. **plan-mode 章节**换成英文正文。
 5. **摘掉 `zcode-shell-hint`**：它在 assemble 阶段把 `tool:bash` 章节改写成固定英文常量，会盖掉消隐后的空章节。它修正的那句话（只有非零退出才产生 `[exit code: N]`）已折进 `bash` 工具描述。
-6. **启用 `tool-fs-search`**（`glob` / `grep`）：求是把它关了，Claude 工具面里这两个是核心成员。
+6. **沿用 `tool-fs-search` 的 `disabled`**（`glob` / `grep`）：多两个搜索工具会让搜索决定多叉一次路，把 `code_search` 的触发率往下拽。按文件名找文件用 `find -name` / `ls`，查单个已知文件里的一行用 shell 的 `grep`。
 
 压缩仍用求是的累积式引擎。
 
 ## 为什么工具描述要引用 `dsh-claude-preset`
 
-`dsh-claude-preset` 自带英文的 14 个工具描述与消隐引擎。为让中英两条依赖链各自自洽，我也在那边把引擎抽成了 `shadow.js`（与 `dsh-claude` 的 `shadow.js` 内容相同，只有模块注释语言不同）。本包引用它，不复制文案。
+`dsh-claude-preset` 自带英文的 12 个工具描述与消隐引擎。为让中英两条依赖链各自自洽，我也在那边把引擎抽成了 `shadow.js`（与 `dsh-claude` 的 `shadow.js` 内容相同，只有模块注释语言不同）。本包引用它，不复制文案。
 
 `code_search` 的描述里保留了四个中文字符 `省略第 a-b 行`：那是该工具截断代码块时真实输出的标记，英文描述必须原样引用，否则模型认不出自己在输出里看到的东西。单元测试对这一点有专门豁免。
 
@@ -70,7 +70,7 @@
 ```sh
 npm run preset    # 从 ../dsh-qiushi/cordis.patch.yml 重新生成
 npm run check     # 校验产物约定（身份、六处增量、行数）
-npm run unit      # 假上下文验证 14 个英文描述注册、9 段章节置空
+npm run unit      # 假上下文验证 12 个英文描述注册、7 段章节置空
 npm run verify    # 三步一起跑
 ```
 
@@ -87,4 +87,4 @@ npm run verify    # 三步一起跑
 | 工具描述 | 上游原文 | Claude 风格中文 | Claude 风格英文 |
 | persona / 方法论 | 中文 | 中文 | 英文 |
 | 压缩 | 累积式 | 累积式 | 累积式 |
-| `glob` / `grep` | 关 | 开 | 开 |
+| `glob` / `grep` | 关 | 关 | 关 |

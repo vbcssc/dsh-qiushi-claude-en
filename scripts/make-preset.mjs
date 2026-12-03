@@ -30,8 +30,9 @@
  *    constant at assemble time, which would override the shadow's blanked section. The
  *    sentence it corrects is folded into the `bash` tool description instead.
  *
- * 6. Enable `tool-fs-search` (`glob` / `grep`): Qiushi disables it, but the Claude tool
- *    face includes both and this package ships English descriptions for them.
+ * 6. Leave `tool-fs-search` (`glob` / `grep`) gated the way Qiushi ships it. Two more
+ *    search tools split the model's search decision and drag down `code_search`'s
+ *    trigger rate; `find -name` / `ls` and shell `grep` cover what they used to.
  *
  * Compression stays on Qiushi's accumulative engine.
  * @module dsh-qiushi-claude-en/scripts/make-preset
@@ -221,32 +222,6 @@ export function swapPlanModeSection(text, englishBody) {
   return patched
 }
 
-/** Upstream gates `tool-fs-search`; the Claude tool face needs `glob` / `grep`. */
-const FS_SEARCH_GATED = [
-  '          - id: tool-fs-search',
-  "            name: '@deepseek-ai/dsh-tool-fs-search'",
-  '            disabled: true',
-  '            config:',
-].join('\n')
-
-const FS_SEARCH_ENABLED = [
-  '          - id: tool-fs-search',
-  "            name: '@deepseek-ai/dsh-tool-fs-search'",
-  '            config:',
-].join('\n')
-
-/** Enable `tool-fs-search` (`glob` / `grep`). */
-export function enableFsSearchRow(text) {
-  const at = text.indexOf(FS_SEARCH_GATED)
-  if (at === -1) throw new Error('tool-fs-search disabled row not found; upstream layout changed')
-  if (text.indexOf(FS_SEARCH_GATED, at + 1) !== -1) throw new Error('tool-fs-search row appears more than once')
-  const patched = text.slice(0, at) + FS_SEARCH_ENABLED + text.slice(at + FS_SEARCH_GATED.length)
-  if (patched.slice(0, at) + FS_SEARCH_GATED + patched.slice(at + FS_SEARCH_ENABLED.length) !== text) {
-    throw new Error('enabling tool-fs-search touched bytes outside the row')
-  }
-  return patched
-}
-
 /** The `zcode-shell-hint` row, dropped because it rewrites `tool:bash` at assemble time. */
 const SHELL_HINT_ROW = [
   '          - id: zcode-shell-hint',
@@ -295,8 +270,8 @@ export function replaceHeader(text) {
     '#    English constant at assemble time, which would override the shadowed-empty',
     '#    section. The sentence it corrects is folded into the bash tool description.',
     '#',
-    '# 6. `tool-fs-search` (glob / grep) is enabled: the Claude tool face includes both,',
-    '#    and this package ships English descriptions for them.',
+    '# 6. `tool-fs-search` (glob / grep) stays gated the way Qiushi ships it: two more',
+    '#    search tools split the search decision and drag down code_search\'s trigger rate.',
     '#',
     '# Compression stays on Qiushi\'s accumulative engine, not Claude\'s nine-section one.',
     '',
@@ -357,19 +332,17 @@ export function selectSummaryLanguage(text) {
 export function render(source, planModeEnglish) {
   return replaceHeader(
     dropShellHintRow(
-      enableFsSearchRow(
-        swapPlanModeSection(
-          retargetProseRows(
-            replacePersonaRow(
-              selectSummaryLanguage(
-                renamePresetLabels(
-                  renamePreset(source),
-                ),
+      swapPlanModeSection(
+        retargetProseRows(
+          replacePersonaRow(
+            selectSummaryLanguage(
+              renamePresetLabels(
+                renamePreset(source),
               ),
             ),
           ),
-          planModeEnglish,
         ),
+        planModeEnglish,
       ),
     ),
   )
