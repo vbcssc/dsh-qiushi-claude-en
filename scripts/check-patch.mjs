@@ -76,9 +76,10 @@ for (const id of mine) {
 check(text.includes('compaction-accumulative'), 'compaction should stay on the accumulative engine')
 check(!text.includes('dsh-claude-preset/compaction'), 'Claude\'s nine-section engine should not be mounted')
 
-// 9. Qiushi's tool face survives
-check(text.includes("name: 'dsh-tool-python'"), 'tool-python row should exist')
-check(text.includes("name: 'dsh-qiushi/python-guard'"), 'python-guard row should exist')
+// 9. The python tool row stays, gated; its guard row is gone
+check(text.includes("name: 'dsh-tool-python'"), 'tool-python row should stay, in its disabled form, so one value restores it')
+check(/name: 'dsh-tool-python'\n\s+disabled: true/.test(text), 'tool-python row should carry disabled: true')
+check(!text.includes("name: 'dsh-qiushi/python-guard'"), 'python-guard row should be absent: its denial message names the now-disabled python_run')
 
 if (failures.length > 0) {
   console.error('FAIL — cordis.patch.yml does not meet the contract:')
